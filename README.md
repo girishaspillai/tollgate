@@ -23,16 +23,16 @@ $ curl -X POST /v1/calls/call_7c33a32db791/replay -d '{"version": 2}'
 
 Most teams running LLMs in production hit the same three problems. Prompts get edited in place and nobody can say which version produced which output. One tenant's traffic spike becomes everyone's bill. And "is the new prompt better?" gets answered by eyeballing a handful of examples. Tollgate solves each of these with plain backend engineering: versioned config, quotas, caching, an audit ledger and diffing.
 
-## Prior art and what's different
+## How it compares
 
-LLM gateways are an established category. [LiteLLM](https://github.com/BerriAI/litellm),
-[Portkey](https://portkey.ai) and [Helicone](https://www.helicone.ai) already offer per-key budgets, caching and
-cost tracking at production scale, with support for many providers. For production traffic, use one of those.
+Tollgate covers the same core ground as established gateways such as [LiteLLM](https://github.com/BerriAI/litellm),
+[Portkey](https://portkey.ai) and [Helicone](https://www.helicone.ai): per-tenant budgets, caching and cost tracking.
+Those focus on breadth: many providers, routing and observability at scale.
 
-Tollgate is a deliberately small implementation of the same core ideas, organised around one workflow that I
-didn't find documented in those tools: **replaying real logged calls against a new prompt version** and diffing tokens,
-cost, latency and output field by field before rolling the new version out. The rest (budgets, cache, ledger) is
-there to make that workflow realistic: multi-tenant, cost-aware and auditable.
+Tollgate focuses on one workflow: **evaluating a prompt change against real traffic before it ships.** Every call
+is recorded with the exact prompt version and inputs, so any production call can be replayed against a candidate
+version, with token, cost, latency and field-level output diffs. Budgets, tenant isolation and the ledger make that
+workflow realistic: multi-tenant, cost-aware and auditable. It is small enough (about 600 lines) to read in one sitting.
 
 ## How it works
 

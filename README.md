@@ -23,6 +23,17 @@ $ curl -X POST /v1/calls/call_7c33a32db791/replay -d '{"version": 2}'
 
 Most teams running LLMs in production hit the same three problems. Prompts get edited in place and nobody can say which version produced which output. One tenant's traffic spike becomes everyone's bill. And "is the new prompt better?" gets answered by eyeballing a handful of examples. Tollgate solves each of these with plain backend engineering: versioned config, quotas, caching, an audit ledger and diffing.
 
+## Prior art and what's different
+
+LLM gateways are an established category. [LiteLLM](https://github.com/BerriAI/litellm),
+[Portkey](https://portkey.ai) and [Helicone](https://www.helicone.ai) already offer per-key budgets, caching and
+cost tracking at production scale, with support for many providers. For production traffic, use one of those.
+
+Tollgate is a deliberately small implementation of the same core ideas, organised around one workflow that I
+didn't find documented in those tools: **replaying real logged calls against a new prompt version** and diffing tokens,
+cost, latency and output field by field before rolling the new version out. The rest (budgets, cache, ledger) is
+there to make that workflow realistic: multi-tenant, cost-aware and auditable.
+
 ## How it works
 
 ```mermaid
